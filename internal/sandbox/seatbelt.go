@@ -220,6 +220,14 @@ func buildSeatbelt(prof config.Profile, opts Options, exe string) (*Plan, error)
 		if _, set := prof.Env["CLAUDE_CONFIG_DIR"]; !set {
 			plan.Env = append(plan.Env, "CLAUDE_CONFIG_DIR="+dir)
 		}
+		// With CLAUDE_CONFIG_DIR set, claude names its login's keychain
+		// item after a hash of that directory, which differs in every
+		// sandbox: each one would start logged out and leave an item of
+		// its own behind. Empty CLAUDE_SECURESTORAGE_CONFIG_DIR stands
+		// for the default ~/.claude, so the item is the host's.
+		if _, set := prof.Env[ClaudeSecureStorageEnv]; !set {
+			plan.Env = append(plan.Env, ClaudeSecureStorageEnv+"=")
+		}
 	}
 
 	args := append([]string{}, prof.ExtraArgs...)
@@ -311,6 +319,10 @@ func syncCopyName(host, home string, hosts []string) string {
 	}
 	return strings.TrimPrefix(host, "/")
 }
+
+// ClaudeSecureStorageEnv overrides the directory Claude Code derives the
+// name of its keychain item from, CLAUDE_CONFIG_DIR's by default.
+const ClaudeSecureStorageEnv = "CLAUDE_SECURESTORAGE_CONFIG_DIR"
 
 // claudeConfigDir returns the copy of ~/.claude when it is a sync_files
 // entry, for CLAUDE_CONFIG_DIR to point claude at, or "" when it is not.

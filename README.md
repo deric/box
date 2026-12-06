@@ -502,7 +502,11 @@ wrote. A file both sides changed (`history.jsonl`, `.claude.json` after two
 sandboxes exit) is a conflict: the diff is shown and you are asked whether to
 overwrite the host's version or keep it, in which case the sandbox's copy is
 saved under `~/.local/state/box/sync/`, as on Linux. `~/Library/Keychains`,
-where claude's login is stored, is exposed read-write.
+where claude's login is stored, is exposed read-write. Since claude names its
+keychain item after a hash of `CLAUDE_CONFIG_DIR`, which differs in every
+sandbox, box also sets `CLAUDE_SECURESTORAGE_CONFIG_DIR` to empty (standing
+for the default `~/.claude`), so every sandbox and claude on the host share
+one login.
 
 The sync directory stays until `box clean` (`box df` counts it with the
 `/tmp` directories), so what a session changed can be inspected afterwards:

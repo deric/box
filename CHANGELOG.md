@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at the copy when it is made and back at `~/.claude` when it is written
   back, which also repairs paths into a sandbox's copy that earlier
   versions wrote back to the host.
+- macOS: `box run claude` no longer asks to log in again in every sandbox.
+  With `CLAUDE_CONFIG_DIR` set, Claude Code names its keychain item after a
+  hash of that directory, and the copy box points it at differs in every
+  sandbox; box now sets `CLAUDE_SECURESTORAGE_CONFIG_DIR` to empty, so the
+  login is the host's keychain item, shared by all sandboxes and claude on
+  the host.
 
 ## [0.7.0] - 2026-10-26
 
