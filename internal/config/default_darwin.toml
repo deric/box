@@ -156,7 +156,9 @@ seatbelt_rules = []
 # .claude.json inside that directory (box places the copy accordingly). The
 # copies stay under /tmp/box/claude-<pid>.sync until `box clean`, to look at
 # what a session changed: base/ holds the state at start, copy/ what claude
-# left. Skills in the cross-agent ~/.agents/skills are readable.
+# left. The login stays the host's: box also sets an empty
+# CLAUDE_SECURESTORAGE_CONFIG_DIR, as claude would otherwise look for a
+# keychain item named after the copy, a different one in every sandbox. Skills in the cross-agent ~/.agents/skills are readable.
 [binaries.claude]
 ro_binds = ["?~/.agents/skills"]
 rw_binds = ["?~/Library/Keychains"]

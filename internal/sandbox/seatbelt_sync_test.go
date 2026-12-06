@@ -68,6 +68,9 @@ func TestBuildSeatbeltSyncFiles(t *testing.T) {
 	if !slices.Contains(plan.Env, "CLAUDE_CONFIG_DIR="+syncDir+"/copy/.claude") {
 		t.Errorf("CLAUDE_CONFIG_DIR not set to the copy: %q", plan.Env)
 	}
+	if !slices.Contains(plan.Env, "CLAUDE_SECURESTORAGE_CONFIG_DIR=") {
+		t.Errorf("CLAUDE_SECURESTORAGE_CONFIG_DIR not emptied, the login's keychain item would differ per sandbox: %q", plan.Env)
+	}
 
 	// The forwarder runs on the host around sandbox-exec.
 	if plan.Exe != self {
@@ -119,7 +122,7 @@ func TestBuildSeatbeltSyncFilesEnvOverride(t *testing.T) {
 	}
 	plan, err := buildSeatbelt(config.Profile{
 		SyncFiles: []string{"~/.claude"},
-		Env:       map[string]string{"CLAUDE_CONFIG_DIR": "/elsewhere"},
+		Env:       map[string]string{"CLAUDE_CONFIG_DIR": "/elsewhere", "CLAUDE_SECURESTORAGE_CONFIG_DIR": "/keys"},
 	}, Options{
 		Binary: "claude", Cwd: root, Home: home, Self: filepath.Join(root, "box"),
 		TmpRoot: filepath.Join(root, "box-tmp"), ID: "7",
@@ -130,12 +133,12 @@ func TestBuildSeatbeltSyncFilesEnvOverride(t *testing.T) {
 	}
 	var seen []string
 	for _, kv := range plan.Env {
-		if strings.HasPrefix(kv, "CLAUDE_CONFIG_DIR=") {
+		if strings.HasPrefix(kv, "CLAUDE_CONFIG_DIR=") || strings.HasPrefix(kv, "CLAUDE_SECURESTORAGE_CONFIG_DIR=") {
 			seen = append(seen, kv)
 		}
 	}
-	if !slices.Equal(seen, []string{"CLAUDE_CONFIG_DIR=/elsewhere"}) {
-		t.Errorf("CLAUDE_CONFIG_DIR = %q, want the profile's value alone", seen)
+	if !slices.Equal(seen, []string{"CLAUDE_CONFIG_DIR=/elsewhere", "CLAUDE_SECURESTORAGE_CONFIG_DIR=/keys"}) {
+		t.Errorf("CLAUDE_CONFIG_DIR, CLAUDE_SECURESTORAGE_CONFIG_DIR = %q, want the profile's values alone", seen)
 	}
 }
 
