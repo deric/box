@@ -38,7 +38,7 @@ ro_binds = [
   "?/private/var/db/xcode_select_link", "?/private/var/run/resolv.conf",
   "?/opt/homebrew", "?/Applications/Xcode.app",
   "?~/.local/share/mise", "?~/.local/state/mise", "?~/.local/bin",
-  "?~/.config/mise", "?~/.gitconfig",
+  "?~/.config/mise", "?~/mise.toml", "?~/.mise.toml", "?~/.gitconfig",
 ]
 
 # Host paths readable and writable.

@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- mise no longer fails inside the sandbox when the host has a `~/mise.toml`.
+  mise reads the config files in every directory from the working directory
+  up, so with a project under `$HOME` it finds `~/mise.toml`; on macOS the
+  file was visible but unreadable, and every shim died with `Operation not
+  permitted`. `~/mise.toml` and `~/.mise.toml` are now in the default
+  `ro_binds` on both platforms, like `~/.config/mise`.
 - Claude Code plugins work inside a macOS sandbox. `plugins/known_marketplaces.json`
   and `plugins/installed_plugins.json` record absolute paths into
   `~/.claude`, which is hidden there while claude works on a copy, so

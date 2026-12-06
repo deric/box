@@ -30,7 +30,7 @@
 ro_binds = [
   "/bin", "/sbin", "/lib", "?/lib32", "/lib64", "/usr",
   "/etc", "?/opt", "?/run/systemd/resolve",
-  "?~/.config/mise", "?~/.gitconfig",
+  "?~/.config/mise", "?~/mise.toml", "?~/.mise.toml", "?~/.gitconfig",
 ]
 
 # Host paths mounted read-write.
