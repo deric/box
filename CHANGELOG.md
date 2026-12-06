@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with. The forwarder's warning about the pause process now points at
   `box doctor`.
 
+### Fixed
+
+- Claude Code plugins work inside a macOS sandbox. `plugins/known_marketplaces.json`
+  and `plugins/installed_plugins.json` record absolute paths into
+  `~/.claude`, which is hidden there while claude works on a copy, so
+  marketplaces failed to load (`cache-miss`). Box now points those paths
+  at the copy when it is made and back at `~/.claude` when it is written
+  back, which also repairs paths into a sandbox's copy that earlier
+  versions wrote back to the host.
+
 ## [0.7.0] - 2026-10-26
 
 ### Added

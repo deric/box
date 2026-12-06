@@ -337,3 +337,84 @@ func TestMakeSyncCopies(t *testing.T) {
 		t.Error("no SyncDir: nothing to do")
 	}
 }
+
+func TestSyncRelocatesPluginPaths(t *testing.T) {
+	dir := t.TempDir()
+	host := filepath.Join(dir, "home", ".claude")
+	if err := os.MkdirAll(filepath.Join(host, "plugins"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// One marketplace installed on the host, one inside an earlier
+	// sandbox whose copy is gone.
+	stale := "/private/tmp/box/claude-56448.sync/copy/.claude/plugins/marketplaces/b"
+	known := filepath.Join(host, "plugins", "known_marketplaces.json")
+	orig := `{"a":{"installLocation":"` + host + `/plugins/marketplaces/a"},"b":{"installLocation":"` + stale + `"}}`
+	if err := os.WriteFile(known, []byte(orig), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(host, "plugins", "other.json")
+	if err := os.WriteFile(other, []byte(`"`+stale+`"`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	syncDir := filepath.Join(dir, "box", "claude-2.sync")
+	f := SyncFile{Path: filepath.Join(syncDir, "copy/.claude"), Mount: host, Base: filepath.Join(syncDir, "base/.claude")}
+	if err := (&Plan{SyncDir: syncDir, Sync: []SyncFile{f}}).makeSyncCopies(); err != nil {
+		t.Fatal(err)
+	}
+	copyKnown := filepath.Join(f.Path, "plugins", "known_marketplaces.json")
+	want := `{"a":{"installLocation":"` + f.Path + `/plugins/marketplaces/a"},"b":{"installLocation":"` + f.Path + `/plugins/marketplaces/b"}}`
+	if got := read(t, copyKnown); got != want {
+		t.Errorf("copy = %s\nwant %s", got, want)
+	}
+	if got := read(t, filepath.Join(f.Base, "plugins", "known_marketplaces.json")); got != orig {
+		t.Errorf("base = %s, want the host version", got)
+	}
+	if got := read(t, filepath.Join(f.Path, "plugins", "other.json")); got != `"`+stale+`"` {
+		t.Errorf("other files are left alone: %s", got)
+	}
+
+	// Inside, claude adds a marketplace under its copy; written back, every
+	// path points into the host directory, the stale one repaired.
+	added := strings.TrimSuffix(want, "}") + `,"c":{"installLocation":"` + f.Path + `/plugins/marketplaces/c"}}`
+	if err := os.WriteFile(copyKnown, []byte(added), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := NewSyncer([]SyncFile{f})
+	if conflicts, err := s.WriteBack(); err != nil || len(conflicts) != 0 {
+		t.Fatalf("WriteBack() = %v, %v", conflicts, err)
+	}
+	wantHost := `{"a":{"installLocation":"` + host + `/plugins/marketplaces/a"},"b":{"installLocation":"` + host + `/plugins/marketplaces/b"},"c":{"installLocation":"` + host + `/plugins/marketplaces/c"}}`
+	if got := read(t, known); got != wantHost {
+		t.Errorf("host = %s\nwant %s", got, wantHost)
+	}
+}
+
+func TestSyncRelocateUnchanged(t *testing.T) {
+	dir := t.TempDir()
+	host := filepath.Join(dir, ".claude")
+	if err := os.MkdirAll(filepath.Join(host, "plugins"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	installed := filepath.Join(host, "plugins", "installed_plugins.json")
+	orig := `{"installPath":"` + host + `/plugins/cache/x"}`
+	if err := os.WriteFile(installed, []byte(orig), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	syncDir := filepath.Join(dir, "claude-3.sync")
+	f := SyncFile{Path: filepath.Join(syncDir, "copy/.claude"), Mount: host, Base: filepath.Join(syncDir, "base/.claude")}
+	if err := (&Plan{SyncDir: syncDir, Sync: []SyncFile{f}}).makeSyncCopies(); err != nil {
+		t.Fatal(err)
+	}
+	// The host changes the file meanwhile; the sandbox did not touch it,
+	// so relocating the copy alone is no change and no conflict.
+	if err := os.WriteFile(installed, []byte(orig+" "), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := NewSyncer([]SyncFile{f})
+	if conflicts, err := s.WriteBack(); err != nil || len(conflicts) != 0 || len(s.Summary()) != 0 {
+		t.Fatalf("WriteBack() = %v, %v, %v", conflicts, err, s.Summary())
+	}
+	if got := read(t, installed); got != orig+" " {
+		t.Errorf("host = %s", got)
+	}
+}

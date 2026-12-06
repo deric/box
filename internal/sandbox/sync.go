@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -277,6 +279,9 @@ func (s *Syncer) writeBackTree(f SyncFile) (conflicts []Conflict, n int, err err
 			err = joinErr(err, rerr)
 			continue
 		}
+		if c.mode.IsRegular() && relocates(f, rel) {
+			data = relocate(f, data, f.Mount)
+		}
 		var base []byte
 		if inBase {
 			if base, rerr = content(filepath.Join(f.Base, rel), b); rerr != nil {
@@ -344,6 +349,62 @@ func (s *Syncer) writeBackTree(f SyncFile) (conflicts []Conflict, n int, err err
 		n++
 	}
 	return conflicts, n, err
+}
+
+// relocated lists the files of Claude Code's ~/.claude that record
+// absolute paths into the directory itself: where each plugin marketplace
+// and each installed plugin lives. Inside a Seatbelt sandbox claude works
+// on a copy elsewhere (see SyncFile) and the original is hidden, so the
+// paths are pointed at the copy when it is made (relocateCopy) and back at
+// the original when it is written back. Otherwise the host's paths are
+// unreadable inside, and a plugin installed inside records a path into a
+// copy that is gone once `box clean` runs, on the host and in the next
+// sandbox alike ("Couldn't load marketplace: cache-miss").
+var relocated = []string{"plugins/known_marketplaces.json", "plugins/installed_plugins.json"}
+
+// relocates reports whether rel, a path relative to the directory entry
+// f, is one of the relocated files.
+func relocates(f SyncFile, rel string) bool {
+	return f.Base != "" && filepath.Base(f.Mount) == ".claude" && slices.Contains(relocated, filepath.ToSlash(rel))
+}
+
+// relocate rewrites the absolute paths into the directory entry f found in
+// data to paths into dir: those into the host original (f.Mount) and
+// those into a sandbox copy of the same entry, this sandbox's (f.Path) or
+// an earlier one's, which an older box wrote back to the host.
+func relocate(f SyncFile, data []byte, dir string) []byte {
+	data = bytes.ReplaceAll(data, []byte(f.Mount+"/"), []byte(dir+"/"))
+	_, rel, ok := strings.Cut(f.Path, ".sync/copy/")
+	if !ok {
+		return data
+	}
+	copies := regexp.MustCompile(`(?:[^"\s]*/)?[^/"\s]+-[0-9]+\.sync/copy/` + regexp.QuoteMeta(rel) + `/`)
+	return copies.ReplaceAllLiteral(data, []byte(dir+"/"))
+}
+
+// relocateCopy points the relocated files in the fresh copy of the
+// directory entry f at the copy. The base copy keeps the host's version,
+// which write-back compares against once the paths point back.
+func relocateCopy(f SyncFile) error {
+	for _, rel := range relocated {
+		if !relocates(f, rel) {
+			continue
+		}
+		p := filepath.Join(f.Path, rel)
+		if fi, err := os.Lstat(p); err != nil || !fi.Mode().IsRegular() {
+			continue
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		if moved := relocate(f, data, f.Path); !bytes.Equal(moved, data) {
+			if err := writeInPlace(p, moved); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // readHost reads a host path the way content does, with its mode; a
