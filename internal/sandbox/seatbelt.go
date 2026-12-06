@@ -185,8 +185,15 @@ func buildSeatbelt(prof config.Profile, opts Options, exe string) (*Plan, error)
 	if plan.TmpDir != "" {
 		// Point programs at the private directory, since the host's /tmp
 		// is hidden. Claude Code ignores TMPDIR and uses /tmp unless
-		// CLAUDE_CODE_TMPDIR is set.
-		for _, kv := range [][2]string{{"TMPDIR", plan.TmpDir + "/"}, {"CLAUDE_CODE_TMPDIR", plan.TmpDir}} {
+		// CLAUDE_CODE_TMPDIR is set. mise keeps its cache under
+		// ~/Library/Caches, hidden with the rest of $HOME, and warns on
+		// every run that it can neither read nor write it; on Linux the
+		// tmpfs $HOME gives each sandbox an empty cache, so do the same.
+		for _, kv := range [][2]string{
+			{"TMPDIR", plan.TmpDir + "/"},
+			{"CLAUDE_CODE_TMPDIR", plan.TmpDir},
+			{"MISE_CACHE_DIR", filepath.Join(plan.TmpDir, "mise-cache")},
+		} {
 			if _, set := prof.Env[kv[0]]; !set {
 				plan.Env = append(plan.Env, kv[0]+"="+kv[1])
 			}

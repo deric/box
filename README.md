@@ -459,7 +459,7 @@ the Linux sandbox as closely as Seatbelt allows:
 | unmounted paths are absent            | unlisted paths are denied; `stat` still works everywhere so path resolution does |
 | `tmpfs`: empty, writable, discarded   | hidden: contents can be neither read nor written              |
 | `overlays`                            | read-only (with a warning)                                    |
-| `private_tmp`: own `/tmp`             | own `/tmp/box/<binary>-<pid>` in `TMPDIR`; the host's `/tmp` and `$TMPDIR` (and the sockets in them) are hidden |
+| `private_tmp`: own `/tmp`             | own `/tmp/box/<binary>-<pid>` in `TMPDIR`; the host's `/tmp` and `$TMPDIR` (and the sockets in them) are hidden; `MISE_CACHE_DIR` points into it too, since mise's `~/Library/Caches/mise` is hidden with `$HOME` |
 | `sync_files`: a copy at the same path   | a copy under `/tmp/box/<binary>-<pid>.sync/copy/` (a clone on APFS; files or directories), the original hidden; `box _forward` on the host, the parent of `sandbox-exec`, writes it back when the command exits, directories file by file |
 | `copy_files`, `ssh`, `pasta`          | not supported (warned and ignored; `pasta` falls back to the proxy) |
 | `network = false`: own empty netns    | no IP traffic at all, loopback included                       |
