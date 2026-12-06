@@ -326,6 +326,9 @@ func (p *Plan) makeSyncCopies() error {
 				return fmt.Errorf("copying %s to %s: %w", f.Mount, dst, err)
 			}
 		}
+		if err := relocateCopy(f); err != nil {
+			return fmt.Errorf("relocating paths in %s: %w", f.Path, err)
+		}
 	}
 	return nil
 }
