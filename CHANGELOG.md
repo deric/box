@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-08
+
 ### Added
 
 - `box doctor` starts podman's pause process inside an empty sandbox where
@@ -17,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   anything inside; the check prints the permissive profile to replace it
   with. The forwarder's warning about the pause process now points at
   `box doctor`.
+
+### Changed
+
+- The built-in `allow_hosts` of the `default` profile also admit `cilium.io`,
+  `helm.cilium.io` and `skyhook-io.github.io`.
 
 ### Fixed
 
@@ -33,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sandbox; box now sets `CLAUDE_SECURESTORAGE_CONFIG_DIR` to empty, so the
   login is the host's keychain item, shared by all sandboxes and claude on
   the host.
+
+[Full changelog]: https://github.com/deric/box/compare/v0.7.0...v0.7.1
 
 ## [0.7.0] - 2026-10-26
 
@@ -396,4 +405,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Packaging with nfpm and a Dagger-based release pipeline.
 
 [0.1.1]: https://github.com/deric/box/releases/tag/v0.1.1
-[Unreleased]: https://github.com/deric/box/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/deric/box/compare/v0.7.1...HEAD
