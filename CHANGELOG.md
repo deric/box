@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sh.rustup.rs` is in the default `allow_hosts`, so the rustup installer
+  can be fetched inside the sandbox.
+
 ## [0.7.1] - 2026-12-08
 
 ### Added
