@@ -32,6 +32,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- mise no longer fails inside the sandbox when the host has a `~/mise.toml`.
+  mise reads the config files in every directory from the working directory
+  up, so with a project under `$HOME` it finds `~/mise.toml`; on macOS the
+  file was visible but unreadable, and every shim died with `Operation not
+  permitted`. `~/mise.toml` and `~/.mise.toml` are now in the default
+  `ro_binds` on both platforms, like `~/.config/mise`.
+- macOS: mise no longer warns on every run that it cannot read or write its
+  cache, `~/Library/Caches/mise`, which is hidden with the rest of `$HOME`.
+  With `private_tmp`, `MISE_CACHE_DIR` now points into the sandbox's private
+  temporary directory (unless `env` sets it), so each sandbox starts with an
+  empty cache, as it does on Linux where `$HOME` is a tmpfs.
 - Claude Code plugins work inside a macOS sandbox. `plugins/known_marketplaces.json`
   and `plugins/installed_plugins.json` record absolute paths into
   `~/.claude`, which is hidden there while claude works on a copy, so
