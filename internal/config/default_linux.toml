@@ -119,8 +119,9 @@ pasta = false
 log_dir = "/tmp/box"
 allow_hosts = [
   "api.dagger.cloud", "apt.voxpupuli.org",
-  "*.centos.org", "crates.io", "*.crates.io", "sh.rustup.rs", "crt.sh", "cilium.io",
-  "*.debian.org", "dl.google.com",
+  "*.centos.org", "clickhouse.com", "*.clickhouse.com", "crates.io", "*.crates.io",
+  "sh.rustup.rs", "crt.sh", "cilium.io",
+  "*.debian.org", "dl.google.com", "*.envoyproxy.io",
   "files.pythonhosted.org", "forge.puppet.com", "forgeapi.puppet.com",
   "hex.pm",
   "github.com", "*.github.com", "*.githubusercontent.com", "gitlab.com",

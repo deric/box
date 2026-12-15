@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `sh.rustup.rs` is in the default `allow_hosts`, so the rustup installer
   can be fetched inside the sandbox.
+- `clickhouse.com` and `*.clickhouse.com` are in the default `allow_hosts`,
+  so the ClickHouse installer and its binaries can be fetched inside the
+  sandbox.
+- `*.envoyproxy.io` is in the default `allow_hosts`.
 
 ## [0.7.1] - 2026-12-08
 
