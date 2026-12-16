@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the ClickHouse installer and its binaries can be fetched inside the
   sandbox.
 - `*.envoyproxy.io` is in the default `allow_hosts`.
+- `*.elastic.co` and `*.github.io` are in the default `allow_hosts`.
 
 ## [0.7.1] - 2026-12-08
 

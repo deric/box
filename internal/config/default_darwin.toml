@@ -106,10 +106,10 @@ allow_hosts = [
   "api.dagger.cloud", "apt.voxpupuli.org",
   "*.centos.org", "clickhouse.com", "*.clickhouse.com", "crates.io", "*.crates.io",
   "sh.rustup.rs", "crt.sh", "cilium.io",
-  "*.debian.org", "dl.google.com", "*.envoyproxy.io",
+  "*.debian.org", "dl.google.com", "*.elastic.co", "*.envoyproxy.io",
   "files.pythonhosted.org", "forge.puppet.com", "forgeapi.puppet.com",
   "hex.pm",
-  "github.com", "*.github.com", "*.githubusercontent.com", "gitlab.com",
+  "github.com", "*.github.com", "*.github.io", "*.githubusercontent.com", "gitlab.com",
   "go.dev", "*.golang.org", "pypi.org",
   "icinga.com", "index.rubygems.org",
   "orca.security", "openwall.com",
@@ -124,7 +124,7 @@ allow_hosts = [
   "pkgs.org", "production.cloudflare.docker.com",
   "quay.io", "*.quay.io", "ghcr.io",
   "registry.fedoraproject.org", "registry.access.redhat.com", "repology.org",
-  "www.securityfocus.com", "*.sigstore.dev", "sigstore.dev", "skyhook-io.github.io",
+  "www.securityfocus.com", "*.sigstore.dev", "sigstore.dev",
   # Homebrew
   "formulae.brew.sh", "*.brew.sh",
 ]
