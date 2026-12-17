@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sandbox.
 - `*.envoyproxy.io` is in the default `allow_hosts`.
 - `*.elastic.co` and `*.github.io` are in the default `allow_hosts`.
+- `cveawg.mitre.org`, `osv.dev`, `*.osv.dev`, `ubuntu.com` and `*.ubuntu.com`
+  are in the default `allow_hosts`.
 
 ## [0.7.1] - 2026-12-08
 
